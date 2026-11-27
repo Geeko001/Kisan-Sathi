@@ -1,0 +1,370 @@
+/* =============================================================================
+   Kisan Sathi — design system (from prototype design.md).
+   Forest green + warm gold + terracotta on off-white. Manrope + Noto Sans.
+   Mobile-first, 4px spacing base, 16–22px cards, large touch targets.
+   ========================================================================== */
+
+:root {
+  /* Color */
+  --primary: #245c40;
+  --primary-strong: #17452f;
+  --primary-soft: #e4f0e7;
+  --secondary: #d8a64a;
+  --accent: #c87543;
+  --background: #f7f6f0;
+  --surface: #ffffff;
+  --surface-alt: #eff3ec;
+  --text: #1d2a22;
+  --text-secondary: #647268;
+  --border: #dde4da;
+  --success: #367a52;
+  --warning: #b87925;
+  --danger: #b64d42;
+
+  /* Type */
+  --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --margin: 20px;
+
+  --shadow-sm: 0 1px 3px rgba(29, 42, 34, 0.06);
+  --shadow-md: 0 4px 16px rgba(29, 42, 34, 0.08);
+  --shadow-nav-top: 0 -4px 16px rgba(29, 42, 34, 0.06);
+  --shadow-nav-bottom: 0 1px 8px rgba(29, 42, 34, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.25; margin: 0; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------------------------------------------------------------- App shell */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--background);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 64px;
+  padding: 0 var(--margin);
+  background: rgba(247, 246, 240, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-nav-bottom);
+}
+
+.app-brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+
+.app-logo {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.app-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.app-subtitle { font-size: 12px; color: var(--text-secondary); line-height: 1.2; margin-top: 1px; }
+
+.app-header-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+.lang-chip {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.app-main { flex: 1; padding: 20px var(--margin) 110px; }
+
+/* ------------------------------------------------------------------- Pages */
+.page { display: flex; flex-direction: column; gap: var(--space-5); }
+.page-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--text); }
+.page-subtitle { font-size: 14px; color: var(--text-secondary); margin-top: calc(-1 * var(--space-3)); }
+
+/* ------------------------------------------------------------------ Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+.card-title { font-family: var(--font-display); font-size: 17px; font-weight: 650; color: var(--text); margin-bottom: var(--space-2); }
+
+/* ------------------------------------------------------------ Buttons/forms */
+.btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn:hover { background: var(--primary-strong); text-decoration: none; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-small { min-height: 34px; padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--primary); border: 1px solid var(--border); }
+.btn-small:hover { background: var(--primary-soft); }
+.btn-recording { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+.field { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-3); }
+.field-label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+.input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+
+.row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------- State cards */
+.state {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.state-ok { background: var(--primary-soft); color: var(--primary-strong); }
+.state-error { background: #fbeae8; color: var(--danger); border: 1px solid #f1c9c3; }
+.state-empty { background: var(--surface-alt); }
+.state-loading { color: var(--text-secondary); }
+.state p { margin: 0; }
+
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 999px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.muted { color: var(--text-secondary); }
+.small { font-size: 13px; }
+
+/* ------------------------------------------------------- Voice-first hero */
+.voice-hero {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: var(--space-8) var(--space-5) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.voice-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  background: var(--surface-alt); color: var(--primary-strong);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  box-shadow: var(--shadow-sm); margin-bottom: var(--space-3);
+}
+
+.mic-stage { position: relative; display: flex; align-items: center; justify-content: center; margin: var(--space-3) 0; width: 128px; height: 128px; }
+.mic-ring { position: absolute; border-radius: 999px; background: var(--primary-soft); }
+.mic-ring-1 { width: 128px; height: 128px; opacity: 0.55; animation: mic-ping 2s ease-out infinite; }
+.mic-ring-2 { width: 104px; height: 104px; background: rgba(216, 166, 74, 0.35); }
+@keyframes mic-ping { 0% { transform: scale(0.85); opacity: 0.7; } 70% { transform: scale(1.1); opacity: 0; } 100% { transform: scale(1.1); opacity: 0; } }
+
+.mic-btn {
+  position: relative; z-index: 1;
+  width: 84px; height: 84px; border-radius: 999px;
+  background: var(--primary); color: #fff; border: none;
+  font-size: 34px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.15s ease;
+}
+.mic-btn:active { transform: scale(0.92); }
+.mic-btn.recording { background: var(--danger); }
+
+.voice-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-top: var(--space-2); }
+.voice-hint { font-size: 14px; color: var(--text-secondary); max-width: 280px; margin: 6px auto 0; }
+.voice-cta-hint { color: var(--primary-strong); font-weight: 600; }
+
+/* Suggestion chips */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); width: 100%; }
+.chip {
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.chip:hover { background: var(--primary-soft); text-decoration: none; }
+.chip:active { transform: scale(0.96); }
+
+/* Back-compat alias used by older markup */
+.voice-cta { display: flex; align-items: center; gap: var(--space-3); }
+
+/* ------------------------------------------------------- Quick 4-grid nav */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.grid-tile {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 10px; border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  color: var(--text); transition: transform 0.12s ease;
+}
+.grid-tile:hover { text-decoration: none; }
+.grid-tile:active { transform: scale(0.96); }
+.grid-tile .tile-icon {
+  width: 44px; height: 44px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.grid-tile .tile-label { font-size: 13px; font-weight: 700; margin-top: 6px; color: var(--text); }
+.grid-tile .tile-label-en { font-size: 10px; color: var(--text-secondary); line-height: 1.1; }
+
+/* ----------------------------------------------------------- Shortcut list */
+.shortcut-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.shortcut-list li a {
+  display: block; padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--surface-alt); color: var(--text); font-weight: 500; border: 1px solid var(--border);
+}
+.shortcut-list li a:hover { background: var(--primary-soft); text-decoration: none; }
+
+/* ------------------------------------------------------------- Bottom nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  max-width: 640px; margin: 0 auto;
+  display: flex; justify-content: space-around; align-items: center;
+  height: 80px; padding: 0 var(--margin); padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border); box-shadow: var(--shadow-nav-top);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 56px; min-height: 48px; padding: 4px 0;
+  color: var(--text-secondary); font-size: 12px; font-weight: 500; border-radius: var(--radius-md);
+}
+.nav-item:hover { text-decoration: none; }
+.nav-item.active { color: var(--primary); font-weight: 650; }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { margin-top: 3px; font-size: 12px; }
+
+/* ------------------------------------------------------ Weather components */
+.temp-big { font-family: var(--font-display); font-size: 34px; font-weight: 700; margin: 4px 0; color: var(--primary); }
+.temp-unit { font-size: 16px; color: var(--text-secondary); font-weight: 500; }
+.daily-list, .task-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.daily-row, .task-row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.daily-row:last-child, .task-row:last-child { border-bottom: none; }
+.daily-date { font-weight: 600; min-width: 96px; font-size: 13px; }
+.task-title { flex: 1; }
+.task-done .task-title { text-decoration: line-through; color: var(--text-secondary); }
+.check { background: none; border: none; font-size: 18px; color: var(--primary); padding: 4px; }
+.diary-row { display: flex; justify-content: space-between; gap: var(--space-2); align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.diary-row p { margin: 4px 0 0; }
+.diary-row:last-child { border-bottom: none; }
+
+/* --------------------------------------------------------------- Tables */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th, .table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+.table th { color: var(--text-secondary); font-weight: 600; }
+
+/* ------------------------------------------------------------------- Chat */
+.chat { display: flex; flex-direction: column; gap: var(--space-2); }
+.chat-user, .chat-bot { padding: 10px 14px; border-radius: var(--radius-md); font-size: 15px; }
+.chat-user { background: var(--primary-soft); align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-bot { background: var(--surface-alt); align-self: flex-start; border-bottom-left-radius: 4px; }
+
+/* --------------------------------------------------------------- Misc old */
+.coming-soon { color: var(--text-secondary); font-size: 14px; }
+.coming-soon-en { font-size: 13px; }
+.field-label { display: block; }
+
+/* --------------------------------------------------- MVP additions (kept) */
+.btn-small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.btn-recording { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+
+@media (min-width: 560px) {
+  .app-main { padding-left: var(--space-6); padding-right: var(--space-6); }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .mic-ring-1, .mic-btn, .spinner, .btn-recording { animation: none; }
+  .btn, .btn-small, .chip, .grid-tile { transition: none; }
+}

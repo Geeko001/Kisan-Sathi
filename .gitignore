@@ -1,0 +1,117 @@
+# =============================================================================
+# Kisan Sathi — keep only must-have source/docs in Git; nothing generated,
+# secret, local, or AI-scratch. Nothing here is required to build or run.
+# =============================================================================
+
+# --- Secrets / env (NEVER commit; only `.env.example` is safe) ---
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+*.pem
+*.key
+secrets/
+.secrets/
+
+# --- Rust build artifacts ---
+target/
+backend/target/
+**/target/
+*.rlib
+*.rmeta
+
+# --- Node / frontend build artifacts ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# --- Local databases / SQLite (root data/ only; NOT backend/src/data source) ---
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+backend/data/
+
+# --- Logs / temp / caches ---
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+coverage/
+.nyc_output/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# --- AI / agent scratch (not part of the project; keep repo clean) ---
+_*.py
+_*.ps1
+_*.sh
+_*.bat
+_*.cmd
+_*.json
+_*.txt
+_*.md
+*.bak
+*.orig
+*.rej
+*.patch.diff
+_choices_pdf.py
+_patch*.ps1
+_patch*.py
+_verify.ps1
+_t.*
+_spa.txt
+_body.json
+_server.err
+_server.out
+.openmausbot/
+.claude/
+.claude-code/
+.cursor/
+.aider*
+.continue/
+AGENTS.scratch.md
+CHOICES_SOURCE.md
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+eum.*
+desktop.ini
+$RECYCLE.BIN/
+
+# --- OneDrive / Windows ---
+*.lnk
+
+# =============================================================================
+# MUST-HAVE files that are intentionally tracked (not ignored above):
+#   backend/ (Rust source + migrations + Cargo.toml/Cargo.lock)
+#   frontend/ (source + package.json + package-lock.json + tsconfig + vite.config + index.html)
+#   docs/, README.md, CHANGELOG.md, Choices.pdf, LICENSE
+#   run.cmd, run.ps1, run.sh, .env.example, .gitignore, .gitattributes
+# =============================================================================
+

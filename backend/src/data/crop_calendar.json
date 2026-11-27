@@ -1,0 +1,61 @@
+[
+  {
+    "crop_id": "wheat",
+    "name": "Wheat",
+    "name_hi": "गेहूँ",
+    "region_note": "Typical north-India rabi season; dates are template estimates, not regional agronomic certainty.",
+    "stages": [
+      {"stage": "land-preparation", "name_hi": "खेत तैयारी", "day_offset": -7, "title": "खेत तैयार करें, बुवाई-पूर्व सिंचाई"},
+      {"stage": "sowing", "name_hi": "बुवाई", "day_offset": 0, "title": "बुवाई करें"},
+      {"stage": "first-irrigation", "name_hi": "पहली सिंचाई", "day_offset": 21, "title": "पहली सिंचाई (CRI)"},
+      {"stage": "weeding", "name_hi": "निराई-गुड़ाई", "day_offset": 30, "title": "निराई-गुड़ाई करें"},
+      {"stage": "second-irrigation", "name_hi": "दूसरी सिंचाई", "day_offset": 45, "title": "दूसरी सिंचाई (कल्ले निकलना)"},
+      {"stage": "nutrition", "name_hi": "पोषण", "day_offset": 55, "title": "खाद/नाइट्रोजन की टॉप-ड्रेसिंग"},
+      {"stage": "third-irrigation", "name_hi": "तीसरी सिंचाई", "day_offset": 75, "title": "तीसरी सिंचाई (झुमना)"},
+      {"stage": "fourth-irrigation", "name_hi": "चौथी सिंचाई", "day_offset": 95, "title": "चौथी सिंचाई (बालियाँ)"},
+      {"stage": "harvest", "name_hi": "कटाई", "day_offset": 120, "title": "कटाई की तैयारी"}
+    ]
+  },
+  {
+    "crop_id": "paddy",
+    "name": "Paddy",
+    "name_hi": "धान",
+    "region_note": "Kharif paddy template; dates are estimates, not regional agronomic certainty.",
+    "stages": [
+      {"stage": "nursery", "name_hi": "नर्सरी", "day_offset": -15, "title": "नर्सरी तैयार करें"},
+      {"stage": "land-preparation", "name_hi": "खेत तैयारी", "day_offset": -5, "title": "खेत परताई, पुजाई, सलाख"},
+      {"stage": "transplanting", "name_hi": "रोपाई", "day_offset": 0, "title": "नर्सरी का पौध रोपें"},
+      {"stage": "first-weeding", "name_hi": "निराई", "day_offset": 20, "title": "पहली निराई-गुड़ाई"},
+      {"stage": "nutrition", "name_hi": "पोषण", "day_offset": 30, "title": "खाद/यूरिया टॉप-ड्रेसिंग"},
+      {"stage": "panicle-initiation", "name_hi": "कल्ले निकलना", "day_offset": 55, "title": "बाली निकलने की देखभाल"},
+      {"stage": "flowering", "name_hi": "फूल आना", "day_offset": 75, "title": "फूल आने का समय — पानी का प्रबंध"},
+      {"stage": "grain-filling", "name_hi": "दाना भरना", "day_offset": 95, "title": "दाना भरने की जाँच"},
+      {"stage": "harvest", "name_hi": "कटाई", "day_offset": 120, "title": "कटाई की तैयारी"}
+    ]
+  },
+  {
+    "crop_id": "maize",
+    "name": "Maize",
+    "name_hi": "मक्का",
+    "region_note": "Spring/Kharif maize template; dates are estimates.",
+    "stages": [
+      {"stage": "land-preparation", "name_hi": "खेत तैयारी", "day_offset": -3, "title": "खेत तैयार करें"},
+      {"stage": "sowing", "name_hi": "बुवाई", "day_offset": 0, "title": "बुवाई करें"},
+      {"stage": "knee-high", "name_hi": "घुटना ऊँचाई", "day_offset": 35, "title": "खाद की टॉप-ड्रेसिंग"},
+      {"stage": "tasseling", "name_hi": "बाली", "day_offset": 60, "title": "बाली निकलने की देखभाल"},
+      {"stage": "harvest", "name_hi": "कटाई", "day_offset": 95, "title": "कटाई की तैयारी"}
+    ]
+  },
+  {
+    "crop_id": "chickpea",
+    "name": "Chickpea",
+    "name_hi": "चना",
+    "region_note": "Rabi pulse template; dates are estimates.",
+    "stages": [
+      {"stage": "sowing", "name_hi": "बुवाई", "day_offset": 0, "title": "बुवाई करें"},
+      {"stage": "nutrition", "name_hi": "पोषण", "day_offset": 30, "title": "राइज़ोबियम/फॉस्फेट सहायता की जाँच"},
+      {"stage": "flowering", "name_hi": "फूल आना", "day_offset": 55, "title": "फूल आने की देखभाल"},
+      {"stage": "harvest", "name_hi": "कटाई", "day_offset": 110, "title": "कटाई की तैयारी"}
+    ]
+  }
+]
