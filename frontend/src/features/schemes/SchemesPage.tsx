@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ExternalLink, Landmark, Search } from 'lucide-react';
 
-import { Card, ErrorState, Loading, Page } from '../../components/ui';
+import { Card, EmptyState, ErrorState, Page, SkeletonList } from '../../components/ui';
 import { ApiError, api } from '../../services/api';
 import type { Scheme } from '../../types/api';
+import { useLang, useT } from '../../i18n/Language';
+import { bilingual } from '../../i18n/Language';
 
 type Load =
   | { kind: 'loading' }
@@ -10,6 +13,9 @@ type Load =
   | { kind: 'error'; message: string };
 
 export function SchemesPage() {
+  const t = useT();
+  const { lang } = useLang();
+
   const [q, setQ] = useState('');
   const [appliedQ, setAppliedQ] = useState('');
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
@@ -32,65 +38,70 @@ export function SchemesPage() {
   }
 
   return (
-    <Page title="सरकारी योजनाएँ · Schemes" subtitle="किसानों के लिए क्यूरेटेड · आधिकारिक स्रोत">
+    <Page title={t('schemes.title')} subtitle={t('schemes.subtitle')}>
       <form className="card" onSubmit={onSearch} role="search">
         <label className="field-label" htmlFor="sq">
-          योजना खोजें
+          {t('schemes.search')}
         </label>
         <div className="row">
           <input
             id="sq"
+            name="scheme"
+            type="search"
             className="input"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="जैसे: फसल बीमा, कर्ज़, पानी…"
+            placeholder={t('schemes.placeholder')}
             maxLength={200}
+            autoComplete="off"
+            enterKeyHint="search"
           />
           <button type="submit" className="btn">
-            खोजें
+            <Search aria-hidden="true" className="icon icon-sm" /> {t('form.search')}
           </button>
         </div>
       </form>
 
-      {load.kind === 'loading' ? <Loading /> : null}
+      {load.kind === 'loading' ? <SkeletonList rows={3} /> : null}
       {load.kind === 'error' ? <ErrorState message={load.message} onRetry={() => fetchSchemes(appliedQ)} /> : null}
 
-      {load.kind === 'ok'
-        ? load.schemes.map((s) => <SchemeCard key={s.id} s={s} />)
-        : null}
+      {load.kind === 'ok' ? (
+        load.schemes.length ? (
+          load.schemes.map((s) => <SchemeCard key={s.id} s={s} lang={lang} t={t} />)
+        ) : (
+          <EmptyState message={t('schemes.none')} />
+        )
+      ) : null}
 
-      <p className="muted small">
-        कोई भी पात्रता गारंटी नहीं है — हमेशा आधिकारिक पोर्टल पर जाँच करें। हर एंट्री पर सत्यापन तारीख है।
-      </p>
+      <p className="muted small">{t('schemes.disclaimer')}</p>
     </Page>
   );
 }
 
-function SchemeCard({ s }: { s: Scheme }) {
+function SchemeCard({ s, lang, t }: { s: Scheme; lang: 'hi' | 'en'; t: ReturnType<typeof useT> }) {
   return (
     <Card>
       <h3 className="card-title">
-        {s.name_hi} <span className="muted small">· {s.name}</span>
+        <Landmark aria-hidden="true" className="icon icon-sm" /> {bilingual(lang, s.name_hi, s.name)}
       </h3>
       <p className="muted small">
         {s.level} · {s.applicable_region} · {s.category}
       </p>
-      <p>{s.summary_hi}</p>
-      <p className="muted">{s.summary}</p>
+      <p>{bilingual(lang, s.summary_hi, s.summary)}</p>
       <p className="small">
-        <strong>पात्रता:</strong> {s.eligibility_summary}
+        <strong>{t('schemes.eligibility')}:</strong> {s.eligibility_summary}
       </p>
       <p className="small">
-        <strong>लाभ:</strong> {s.benefits.join(' · ')}
+        <strong>{t('schemes.benefits')}:</strong> {s.benefits.join(' · ')}
       </p>
       <p className="small">
-        <strong>आवेदन:</strong> {s.application_process.join(' · ')}
+        <strong>{t('schemes.apply')}:</strong> {s.application_process.join(' · ')}
       </p>
       <p className="small">
         <a href={s.official_url} target="_blank" rel="noreferrer noopener">
-          आधिकारिक पोर्टल ↗
+          {t('schemes.portal')} <ExternalLink aria-hidden="true" className="icon icon-sm" />
         </a>{' '}
-        · सत्यापित: {s.verified_at}
+        · {t('schemes.verified')}: {s.verified_at}
       </p>
     </Card>
   );

@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased — MVP "full app, no Docker"
+## Unreleased — Docker Compose + repo audit (2026-11-28)
+
+### Added
+- **Docker**: root `Dockerfile` (multi-stage: node:22 → rust:1.100 → debian:bookworm-slim, non-root user, healthcheck on `/api/health`), `docker-compose.yml` (one service, named volume `kisan-data` for SQLite, `.env`-driven optional keys, port `${PORT:-8000}:8000`), `.dockerignore`. Run: `docker compose up --build`.
+- `docs/AUDIT.md`: full repository audit (build/tests/security/docs/Docker findings).
+
+### Fixed
+- `docs/API.md` rewritten to the **implemented** contract (it still described the scaffold proposal: `/api/chat`, `/api/weather/current`, `/api/mandi/prices`, `PATCH` verbs, `/api/expenses/summary` — none of which exist).
+- Stale "No Docker" claims removed from README, `.env.example`, `docs/README.md`, `docs/CLAUDE.md`; run scripts remain as the no-Docker path.
+
+## Unreleased — MVP (no-Docker era)
 
 ### Removed
 - **All Docker**: `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `.dockerignore`s, `frontend/nginx.conf`, `backend/.dockerignore`. No Docker requirement.

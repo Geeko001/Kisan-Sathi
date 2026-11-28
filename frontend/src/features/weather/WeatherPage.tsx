@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CloudSun, Droplet, MapPin, Search, Thermometer, Wind } from 'lucide-react';
 
-import { Card, ErrorState, Loading, Page } from '../../components/ui';
+import { Card, ErrorState, Loading, Page, SkeletonList } from '../../components/ui';
 import { ApiError, api } from '../../services/api';
 import type { WeatherResponse } from '../../types/api';
+import { useLang, useT } from '../../i18n/Language';
 
 // Honest, clearly-labelled fallback when no location is given and the browser
 // can't provide one. Never used silently — shown in the UI.
@@ -15,6 +17,10 @@ type Load =
   | { kind: 'error'; message: string };
 
 export function WeatherPage() {
+  const t = useT();
+  const { lang } = useLang();
+  const locale = lang === 'en' ? 'en-IN' : 'hi-IN';
+
   const [query, setQuery] = useState('');
   const [placeLabel, setPlaceLabel] = useState(DEFAULT_LOCATION.name);
   const [loc, setLoc] = useState({ lat: DEFAULT_LOCATION.lat, lon: DEFAULT_LOCATION.lon });
@@ -45,7 +51,7 @@ export function WeatherPage() {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           if (cancelled) return;
-          setPlaceLabel('आपका इलाक़ा · your location');
+          setPlaceLabel(t('weather.your.loc'));
           setLoc({ lat: pos.coords.latitude, lon: pos.coords.longitude });
           loadWeather(pos.coords.latitude, pos.coords.longitude);
         },
@@ -58,6 +64,7 @@ export function WeatherPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadWeather]);
 
   async function onSearch(e: React.FormEvent) {
@@ -66,10 +73,10 @@ export function WeatherPage() {
     if (!q) return;
     setSearching(true);
     try {
-      const geo = await api.weatherGeocode(q, 'hi', 5);
+      const geo = await api.weatherGeocode(q, lang === 'en' ? 'en' : 'hi', 5);
       const first = geo.results[0];
       if (!first) {
-        setLoad({ kind: 'error', message: `"${q}" नहीं मिला। दूसरा नाम आज़माएँ।` });
+        setLoad({ kind: 'error', message: `"${q}" ${t('weather.notfound')}` });
         return;
       }
       const label = [first.name, first.admin1, first.country].filter(Boolean).join(', ');
@@ -77,76 +84,100 @@ export function WeatherPage() {
       setLoc({ lat: first.latitude, lon: first.longitude });
       loadWeather(first.latitude, first.longitude);
     } catch (err) {
-      setLoad({ kind: 'error', message: err instanceof ApiError ? err.message : 'खोज में समस्या' });
+      setLoad({ kind: 'error', message: err instanceof ApiError ? err.message : t('weather.err') });
     } finally {
       setSearching(false);
     }
   }
 
   return (
-    <Page title="मौसम · Weather" subtitle="लाइव मौसम और सलाह · Open-Meteo">
+    <Page title={t('weather.title')} subtitle={t('weather.subtitle')}>
       <form className="card" onSubmit={onSearch} role="search">
         <label className="field-label" htmlFor="wq">
-          अपना इलाक़ा / शहर खोजें
+          {t('weather.find.place')}
         </label>
         <div className="row">
           <input
             id="wq"
+            name="location"
             className="input"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="जैसे: लखनऊ, जयपुर…"
+            placeholder={t('weather.placeholder')}
             maxLength={200}
+            autoComplete="off"
+            enterKeyHint="search"
           />
           <button type="submit" className="btn" disabled={searching}>
-            {searching ? '…' : 'खोजें'}
+            <Search aria-hidden="true" className="icon icon-sm" />
+            {t('form.search')}
           </button>
         </div>
       </form>
 
       <p className="state" role="status">
-        📍 {placeLabel}
+        <MapPin aria-hidden="true" className="icon icon-sm" /> {placeLabel}
       </p>
 
-      {load.kind === 'loading' ? <Loading label="मौसम लाया जा रहा है…" /> : null}
+      {load.kind === 'loading' ? (
+        <>
+          <Loading label={t('weather.loading')} />
+          <SkeletonList rows={3} />
+        </>
+      ) : null}
       {load.kind === 'error' ? (
         <ErrorState message={load.message} onRetry={() => loadWeather(loc.lat, loc.lon)} />
       ) : null}
 
-      {load.kind === 'ok' ? <WeatherDetail data={load.data} /> : null}
+      {load.kind === 'ok' ? <WeatherDetail data={load.data} t={t} lang={lang} locale={locale} /> : null}
     </Page>
   );
 }
 
-function WeatherDetail({ data }: { data: WeatherResponse }) {
+function WeatherDetail({
+  data,
+  t,
+  lang,
+  locale,
+}: {
+  data: WeatherResponse;
+  t: ReturnType<typeof useT>;
+  lang: 'hi' | 'en';
+  locale: string;
+}) {
   const cur = data.current;
+  const label = (l: { label_hi: string; label_en: string }) => (lang === 'en' ? l.label_en : l.label_hi);
   return (
     <>
       <Card>
-        <h3 className="card-title">अभी · Now</h3>
+        <h3 className="card-title">
+          <CloudSun aria-hidden="true" className="icon icon-sm" /> {t('weather.now')}
+        </h3>
         {cur ? (
           <>
             <p className="temp-big">
               {cur.temperature_c ?? '—'}
               <span className="temp-unit">°C</span>
             </p>
-            <p>
-              {cur.label_hi} · {cur.label_en}
-            </p>
-            <p className="muted">
-              नमी {cur.humidity_pct ?? '—'}% · हवा {cur.wind_kmh ?? '—'} km/h · {cur.time}
+            <p>{label(cur)}</p>
+            <p className="muted small">
+              <Thermometer aria-hidden="true" className="icon icon-sm" />{' '}
+              <Droplet aria-hidden="true" className="icon icon-sm" /> {t('weather.humidity')} {cur.humidity_pct ?? '—'}% ·{' '}
+              <Wind aria-hidden="true" className="icon icon-sm" /> {t('weather.wind')} {cur.wind_kmh ?? '—'} km/h · {cur.time}
             </p>
           </>
         ) : (
-          <p>अभी का मौसम उपलब्ध नहीं।</p>
+          <p>{t('weather.no.current')}</p>
         )}
       </Card>
 
       <Card>
-        <h3 className="card-title">सलाह · Advisory</h3>
+        <h3 className="card-title">{t('weather.advisory')}</h3>
         <ul className="shortcut-list">
-          {data.advisory_hi.map((a, i) => (
-            <li key={i}>{a}</li>
+          {/* advisory text is real backend source (Hindi); not invented. */}
+          {data.advisory_hi.map((a) => (
+            <li key={a}>{a}</li>
           ))}
         </ul>
         <p className="muted small">{data.advisory_disclaimer_hi}</p>
@@ -154,18 +185,18 @@ function WeatherDetail({ data }: { data: WeatherResponse }) {
 
       {data.daily.length ? (
         <Card>
-          <h3 className="card-title">अगले दिन · Next days</h3>
+          <h3 className="card-title">{t('weather.next')}</h3>
           <ul className="daily-list">
             {data.daily.map((d) => (
               <li key={d.date} className="daily-row">
                 <span className="daily-date">{d.date}</span>
                 <span>
-                  {d.label_hi}
+                  {label(d)}
                   {d.temp_min_c != null && d.temp_max_c != null
                     ? ` · ${d.temp_min_c}–${d.temp_max_c}°C`
                     : ''}
                   {d.precipitation_probability_max_pct != null
-                    ? ` · बारिश ${d.precipitation_probability_max_pct}%`
+                    ? ` · ${t('weather.rain')} ${d.precipitation_probability_max_pct}%`
                     : ''}
                 </span>
               </li>
@@ -175,9 +206,8 @@ function WeatherDetail({ data }: { data: WeatherResponse }) {
       ) : null}
 
       <p className="muted small">
-        स्रोत: {data.source.attribution} · प्राप्त: {new Date(data.source.retrieved_at).toLocaleString('hi-IN')}
+        {t('weather.source')}: {data.source.attribution} · {t('weather.retrieved')}: {new Date(data.source.retrieved_at).toLocaleString(locale)}
       </p>
     </>
   );
 }
-

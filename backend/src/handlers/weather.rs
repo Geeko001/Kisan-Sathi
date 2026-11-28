@@ -16,6 +16,10 @@ use crate::error::AppError;
 const FORECAST_URL_DEFAULT: &str = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING_URL_DEFAULT: &str = "https://geocoding-api.open-meteo.com/v1/search";
 const ATTRIBUTION: &str = "Weather data by Open-Meteo.com (https://open-meteo.com/)";
+/// Reverse geocoding (no API key): OSM Nominatim. Used to map a device's
+/// coordinates to a real place name + admin district/state for Mandi filters.
+const REVERSE_URL_DEFAULT: &str = "https://nominatim.openstreetmap.org/reverse";
+const REVERSE_ATTRIBUTION: &str = "© OpenStreetMap contributors (Nominatim)";
 
 fn forecast_url() -> String {
     std::env::var("OPEN_METEO_FORECAST_URL").unwrap_or_else(|_| FORECAST_URL_DEFAULT.into())
@@ -23,6 +27,10 @@ fn forecast_url() -> String {
 
 fn geocoding_url() -> String {
     std::env::var("OPEN_METEO_GEOCODING_URL").unwrap_or_else(|_| GEOCODING_URL_DEFAULT.into())
+}
+
+fn reverse_url() -> String {
+    std::env::var("REVERSE_GEOCODE_URL").unwrap_or_else(|_| REVERSE_URL_DEFAULT.into())
 }
 
 // ---------------------------------------------------------------------------
@@ -226,6 +234,87 @@ pub async fn geocode(
 
     let raw: Value = http_get_json(&url, &query).await?;
     Ok(Json(normalize_geocode(raw, now_rfc3339())))
+}
+
+// ---------------------------------------------------------------------------
+// Reverse geocoding (keyless OSM Nominatim): coordinates -> real place.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct ReverseParams {
+    pub lat: f64,
+    pub lon: f64,
+    /// UI language for the returned names; OSM accepts e.g. `hi`, `en`.
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+
+/// `GET /api/weather/reverse?lat=&lon=&language=`
+/// Returns a real place label + admin `state`/`district`. Nothing is invented:
+/// missing fields are `null`; upstream failures are `PROVIDER_ERROR`.
+pub async fn reverse(Query(params): Query<ReverseParams>) -> Result<Json<Value>, AppError> {
+    validate_coords(params.lat, params.lon)?;
+
+    let url = reverse_url();
+    let query = [
+        ("format".into(), "jsonv2".into()),
+        ("lat".into(), params.lat.to_string()),
+        ("lon".into(), params.lon.to_string()),
+        ("zoom".into(), "10".into()),
+        ("addressdetails".into(), "1".into()),
+        ("accept-language".into(), params.language.clone()),
+    ];
+
+    let raw: Value = http_get_json(&url, &query).await?;
+
+    // Nominatim signals "Unable to geocode" with a string `error` field.
+    if let Some(err) = raw.get("error").and_then(|e| e.as_str()) {
+        return Err(AppError::BadGateway(format!("reverse geocoder: {err}")));
+    }
+
+    Ok(Json(parse_reverse(raw, now_rfc3339())))
+}
+
+/// Normalize a Nominatim reverse response; keep only real fields present.
+pub fn parse_reverse(raw: Value, retrieved_at: String) -> Value {
+    let addr = raw.get("address").cloned().unwrap_or(Value::Null);
+    let pick = |keys: &[&str]| -> Value {
+        for k in keys {
+            if let Some(v) = addr.get(*k) {
+                if !v.is_null() && v.as_str().map(|s| !s.trim().is_empty()).unwrap_or(true) {
+                    return v.clone();
+                }
+            }
+        }
+        Value::Null
+    };
+
+    // District name varies by region; prefer explicit district/county, then admin.
+    let district = pick(&["district", "county", "state_district", "city", "town", "village", "suburb"]);
+    let state = pick(&["state", "region"]);
+    let city = pick(&["city", "town", "village", "suburb", "county"]);
+    let country = pick(&["country"]);
+
+    let label = raw
+        .get("display_name")
+        .and_then(|d| d.as_str())
+        .map(|s| s.to_string())
+        .unwrap_or_default();
+
+    serde_json::json!({
+        "source": {
+            "provider": "osm-nominatim",
+            "attribution": REVERSE_ATTRIBUTION,
+            "retrieved_at": retrieved_at,
+        },
+        "label": if label.is_empty() { Value::Null } else { Value::String(label) },
+        // data.gov.in mandi filters use Indian `State`/`District` names; these are
+        // the raw provider values (not remapped/fabricated).
+        "state": state,
+        "district": district,
+        "city": city,
+        "country": country,
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -529,6 +618,29 @@ mod tests {
         assert_eq!(out["results"][0]["name"], "Delhi");
         assert_eq!(out["results"][0]["country_code"], "IN");
         assert_eq!(out["source"]["provider"], "open-meteo-geocoding");
+    }
+
+    #[test]
+    fn parse_reverse_extracts_admin_and_keeps_missing_null() {
+        let raw = json!({
+            "display_name": "Agra, Uttar Pradesh, India",
+            "address": {
+                "city": "Agra",
+                "county": "Agra",
+                "state": "Uttar Pradesh",
+                "country": "India"
+            }
+        });
+        let out = parse_reverse(raw, "now".into());
+        assert_eq!(out["state"], "Uttar Pradesh");
+        assert_eq!(out["district"], "Agra");
+        assert_eq!(out["country"], "India");
+        assert_eq!(out["source"]["provider"], "osm-nominatim");
+        // missing address -> nulls, never invented
+        let empty = parse_reverse(json!({}), "now".into());
+        assert!(empty["state"].is_null());
+        assert!(empty["district"].is_null());
+        assert!(empty["label"].is_null());
     }
 
     #[test]

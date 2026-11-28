@@ -1,38 +1,42 @@
+import type { ComponentType, SVGProps } from 'react';
+import { Home, Landmark, Store, Wheat } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+
+import { useT } from '../i18n/Language';
+import type { StringKey } from '../i18n/strings';
 
 interface NavItem {
   to: string;
-  label: string;
-  labelEn: string;
-  icon: string;
+  key: StringKey;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 /**
  * Bottom navigation — prototype design system: **Home · Markets · Schemes · My Farm**.
- * Large 48px+ targets, visible labels, active state. Weather is on Home + contextual;
- * Calendar/Diary are reached under My Farm; voice is the hero.
+ * Large 48px+ targets, visible bilingual label (active language), active state. Vector (Lucide) icons.
  */
 const ITEMS: NavItem[] = [
-  { to: '/', label: 'होम', labelEn: 'Home', icon: '🏠' },
-  { to: '/mandi', label: 'मंडी', labelEn: 'Markets', icon: '🏪' },
-  { to: '/schemes', label: 'योजनाएँ', labelEn: 'Schemes', icon: '🏛️' },
-  { to: '/farm', label: 'मेरा खेत', labelEn: 'My Farm', icon: '🌾' },
+  { to: '/', key: 'nav.home', Icon: Home },
+  { to: '/mandi', key: 'nav.markets', Icon: Store },
+  { to: '/schemes', key: 'nav.schemes', Icon: Landmark },
+  { to: '/farm', key: 'nav.farm', Icon: Wheat },
 ];
 
 export function BottomNav() {
+  const t = useT();
   return (
-    <nav className="bottom-nav" aria-label="मुख्य नेविगेशन">
-      {ITEMS.map((item) => (
+    <nav className="bottom-nav" aria-label={t('nav.aria')}>
+      {ITEMS.map(({ to, key, Icon }) => (
         <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === '/'}
+          key={to}
+          to={to}
+          end={to === '/'}
           className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
         >
-          <span className="nav-icon" aria-hidden="true">
-            {item.icon}
+          <span className="nav-icon">
+            <Icon aria-hidden="true" />
           </span>
-          <span className="nav-label">{item.label}</span>
+          <span className="nav-label">{t(key)}</span>
         </NavLink>
       ))}
     </nav>

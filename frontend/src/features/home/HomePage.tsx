@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  CalendarDays,
+  CloudSun,
+  Landmark,
+  Mic,
+  NotebookPen,
+  Server,
+  Sprout,
+  Store,
+  Wallet,
+  Wheat,
+} from 'lucide-react';
 
-import { Card, ErrorState, Loading, Page } from '../../components/ui';
+import { Card, ErrorState, Loading, OkState, Page } from '../../components/ui';
 import { ApiError, api } from '../../services/api';
+import { useT } from '../../i18n/Language';
 
 type HealthState =
   | { kind: 'loading' }
@@ -11,9 +24,10 @@ type HealthState =
 
 /**
  * Home / dashboard. Voice-first: prominent "Ask Kisan Sathi" hero, quick
- * 4-grid shortcuts, live backend health. Real data; nothing fabricated.
+ * shortcuts, live backend health. Real data; nothing fabricated. Vector icons.
  */
 export function HomePage() {
+  const t = useT();
   const [health, setHealth] = useState<HealthState>({ kind: 'loading' });
 
   const check = useCallback(() => {
@@ -24,91 +38,108 @@ export function HomePage() {
       .catch((err: unknown) =>
         setHealth({
           kind: 'error',
-          message: err instanceof ApiError ? `सर्वर से समस्या: ${err.message}` : 'सर्वर से समस्या: अज्ञात त्रुटि',
+          message: err instanceof ApiError ? `${t('home.server.problem')}: ${err.message}` : `${t('home.server.problem')}`,
         }),
       );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(check, [check]);
 
   return (
-    <Page title="नमस्ते! 🙏" subtitle="आज खेती के लिए क्या जानना है?">
+    <Page title={t('home.hello')} subtitle={t('home.subtitle')}>
       {/* CENTER HERO — voice-first */}
-      <Link to="/ask" className="voice-hero" aria-label="बोलकर पूछें · Ask Kisan Sathi">
+      <Link to="/ask" className="voice-hero" aria-label={`${t('home.ask')} · Kisan Sathi`}>
         <span className="voice-badge">
-          <span aria-hidden="true">🎤</span> AI सहायक · 24x7
+          <Sprout aria-hidden="true" className="icon icon-sm" /> {t('app.ai24')}
         </span>
-        <span className="mic-stage">
-          <span className="mic-ring mic-ring-1" aria-hidden="true" />
-          <span className="mic-ring mic-ring-2" aria-hidden="true" />
-          <span className="mic-btn" aria-hidden="true">
-            🎤
+        <span className="mic-stage" aria-hidden="true">
+          <span className="mic-ring mic-ring-1" />
+          <span className="mic-ring mic-ring-2" />
+          <span className="mic-btn">
+            <Mic />
           </span>
         </span>
         <span className="voice-title">
-          बोलकर पूछें <span className="muted">· Ask Kisan Sathi</span>
+          {t('home.ask')} <span className="muted">· Kisan Sathi</span>
         </span>
-        <span className="voice-hint">
-          सरल भाषा में बोलें, जैसे: <span className="voice-cta-hint">"आज मेरी फसल को क्या करना चाहिए?"</span>
-        </span>
+        <span className="voice-hint">{t('home.ask.hint')}</span>
         <span className="chips">
-          <span className="chip">🌤️ आज का मौसम</span>
-          <span className="chip">🏪 मंडी भाव</span>
-          <span className="chip">🏛️ सरकारी योजनाएँ</span>
-          <span className="chip">🌾 खेती की सलाह</span>
+          <span className="chip">
+            <CloudSun aria-hidden="true" className="icon icon-sm" /> {t('home.chip.weather')}
+          </span>
+          <span className="chip">
+            <Store aria-hidden="true" className="icon icon-sm" /> {t('home.chip.mandi')}
+          </span>
+          <span className="chip">
+            <Landmark aria-hidden="true" className="icon icon-sm" /> {t('home.chip.schemes')}
+          </span>
+          <span className="chip">
+            <Wheat aria-hidden="true" className="icon icon-sm" /> {t('home.chip.advice')}
+          </span>
         </span>
       </Link>
 
-      {/* Quick 4-grid shortcuts */}
-      <div className="grid-4">
+      {/* Quick shortcuts */}
+      <div className="grid-4" role="navigation" aria-label={t('home.shortcuts')}>
         <Link className="grid-tile" to="/weather">
-          <span className="tile-icon">⛅</span>
-          <span className="tile-label">मौसम</span>
-          <span className="tile-label-en">Weather</span>
+          <span className="tile-icon">
+            <CloudSun aria-hidden="true" />
+          </span>
+          <span className="tile-label">{t('home.weather')}</span>
         </Link>
         <Link className="grid-tile" to="/mandi">
-          <span className="tile-icon">🏪</span>
-          <span className="tile-label">मंडी भाव</span>
-          <span className="tile-label-en">Prices</span>
+          <span className="tile-icon">
+            <Store aria-hidden="true" />
+          </span>
+          <span className="tile-label">{t('home.prices')}</span>
         </Link>
         <Link className="grid-tile" to="/schemes">
-          <span className="tile-icon">🏛️</span>
-          <span className="tile-label">योजनाएँ</span>
-          <span className="tile-label-en">Schemes</span>
+          <span className="tile-icon">
+            <Landmark aria-hidden="true" />
+          </span>
+          <span className="tile-label">{t('home.schemes')}</span>
         </Link>
         <Link className="grid-tile" to="/farm">
-          <span className="tile-icon">🌾</span>
-          <span className="tile-label">मेरा खेत</span>
-          <span className="tile-label-en">My Farm</span>
+          <span className="tile-icon">
+            <Wheat aria-hidden="true" />
+          </span>
+          <span className="tile-label">{t('home.farm')}</span>
         </Link>
       </div>
 
       {/* Honest live backend health */}
       <Card>
-        <h3 className="card-title">सर्वर स्थिति · Backend</h3>
-        {health.kind === 'loading' ? <Loading label="जाँच हो रही है…" /> : null}
-        {health.kind === 'ok' ? (
-          <p className="state state-ok" role="status">
-            ✅ जुड़ा हुआ है · connected
-          </p>
-        ) : null}
+        <h3 className="card-title">
+          <Server aria-hidden="true" className="icon icon-sm" /> {t('home.backend')}
+        </h3>
+        {health.kind === 'loading' ? <Loading label={t('state.checking')} /> : null}
+        {health.kind === 'ok' ? <OkState message={t('state.connected')} /> : null}
         {health.kind === 'error' ? <ErrorState message={health.message} onRetry={check} /> : null}
       </Card>
 
       <Card>
-        <h3 className="card-title">अन्य सुविधाएँ · More</h3>
+        <h3 className="card-title">{t('home.more')}</h3>
         <ul className="shortcut-list">
           <li>
-            <Link to="/weather">⛅ लाइव मौसम · Weather</Link>
+            <Link to="/weather">
+              <CloudSun aria-hidden="true" className="icon" /> {t('home.live.weather')}
+            </Link>
           </li>
           <li>
-            <Link to="/calendar">📅 फसल कैलेंडर · Calendar</Link>
+            <Link to="/calendar">
+              <CalendarDays aria-hidden="true" className="icon" /> {t('home.calendar')}
+            </Link>
           </li>
           <li>
-            <Link to="/diary">📔 खेत डायरी · Diary</Link>
+            <Link to="/diary">
+              <NotebookPen aria-hidden="true" className="icon" /> {t('home.diary')}
+            </Link>
           </li>
           <li>
-            <Link to="/farm">🧾 खर्च और रिमाइंडर · Expenses & reminders</Link>
+            <Link to="/farm">
+              <Wallet aria-hidden="true" className="icon" /> {t('home.expenses')}
+            </Link>
           </li>
         </ul>
       </Card>

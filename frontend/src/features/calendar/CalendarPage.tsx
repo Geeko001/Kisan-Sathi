@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, CheckCircle2, Circle, ListChecks, Plus, Sprout, Trash2 } from 'lucide-react';
 
 import { Card, EmptyState, ErrorState, Loading, Page } from '../../components/ui';
 import { ApiError, api } from '../../services/api';
 import type { CalendarTask, CropTemplate } from '../../types/api';
-
-const today = () => new Date().toISOString().slice(0, 10);
+import { todayLocal } from '../../lib/date';
+import { useLang, useT, bilingual } from '../../i18n/Language';
 
 export function CalendarPage() {
+  const t = useT();
+  const { lang } = useLang();
+
   const [tasks, setTasks] = useState<CalendarTask[]>([]);
   const [templates, setTemplates] = useState<CropTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,12 +18,12 @@ export function CalendarPage() {
 
   // new task form
   const [title, setTitle] = useState('');
-  const [due, setDue] = useState(today());
+  const [due, setDue] = useState(todayLocal());
   const [crop, setCrop] = useState('');
 
   // template form
   const [cropId, setCropId] = useState('wheat');
-  const [planting, setPlanting] = useState(today());
+  const [planting, setPlanting] = useState(todayLocal());
   const [applying, setApplying] = useState(false);
 
   const refresh = useCallback(() => {
@@ -28,8 +32,9 @@ export function CalendarPage() {
     api
       .calendarTasks({})
       .then((r) => setTasks(r.tasks))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : 'कार्य नहीं मिले'))
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : t('cal.err')))
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -73,36 +78,55 @@ export function CalendarPage() {
     refresh();
   }
 
-  const pending = tasks.filter((t) => t.completed === 0);
-  const done = tasks.filter((t) => t.completed === 1);
+  const pending = tasks.filter((x) => x.completed === 0);
+  const done = tasks.filter((x) => x.completed === 1);
+
+  const tpls: CropTemplate[] = templates.length
+    ? templates
+    : [{ crop_id: 'wheat', name: 'Wheat', name_hi: 'गेहूँ', region_note: '', stages: [] }];
 
   return (
-    <Page title="कैलेंडर · Calendar" subtitle="फसल कैलेंडर + कार्य · टेम्पलेट सामान्य अनुमान हैं">
+    <Page title={t('cal.title')} subtitle={t('cal.subtitle')}>
       <Card>
-        <h3 className="card-title">फसल टेम्पलेट लगाएँ · Apply crop template</h3>
+        <h3 className="card-title">
+          <Sprout aria-hidden="true" className="icon icon-sm" /> {t('cal.template')}
+        </h3>
         <form onSubmit={applyTemplate} className="field">
-          <label className="field-label" htmlFor="cropId">फसल</label>
-          <select id="cropId" className="input" value={cropId} onChange={(e) => setCropId(e.target.value)}>
-            {(templates.length ? templates : [{ crop_id: 'wheat', name: 'Wheat', name_hi: 'गेहूँ' } as CropTemplate]).map((t) => (
-              <option key={t.crop_id} value={t.crop_id}>{t.name_hi} · {t.name}</option>
+          <label className="field-label" htmlFor="cropId">
+            {t('cal.crop')}
+          </label>
+          <select id="cropId" name="crop" className="input" value={cropId} onChange={(e) => setCropId(e.target.value)}>
+            {tpls.map((x) => (
+              <option key={x.crop_id} value={x.crop_id}>
+                {bilingual(lang, x.name_hi, x.name)}
+              </option>
             ))}
           </select>
-          <label className="field-label" htmlFor="planting">बुवाई/रोपाई तारीख · Planting date</label>
-          <input id="planting" type="date" className="input" value={planting} onChange={(e) => setPlanting(e.target.value)} />
+          <label className="field-label" htmlFor="planting">
+            {t('cal.planting')}
+          </label>
+          <input id="planting" name="planting" type="date" className="input" value={planting} onChange={(e) => setPlanting(e.target.value)} />
           <button type="submit" className="btn" disabled={applying} style={{ marginTop: '0.5rem' }}>
-            {applying ? '…' : 'कार्य बनाएँ'}
+            {applying ? t('cal.making') : t('cal.make.tasks')}
           </button>
         </form>
-        <p className="muted small">टेम्पलेट से बने कार्य आंचलिक सामान्य अनुमान हैं — ज़रूरत अनुसार बदलें।</p>
+        <p className="muted small">{t('cal.template.note')}</p>
       </Card>
 
       <Card>
-        <h3 className="card-title">अपना कार्य जोड़ें</h3>
+        <h3 className="card-title">
+          <CalendarDays aria-hidden="true" className="icon icon-sm" /> {t('cal.add.task')}
+        </h3>
         <form onSubmit={addTask} className="field">
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="कार्य" maxLength={200} />
-          <input type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />
-          <input className="input" value={crop} onChange={(e) => setCrop(e.target.value)} placeholder="फसल (वैकल्पिक)" maxLength={100} />
-          <button type="submit" className="btn" style={{ marginTop: '0.5rem' }}>जोड़ें</button>
+          <label className="sr-only" htmlFor="task-title">
+            {t('cal.task.placeholder')}
+          </label>
+          <input id="task-title" name="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('cal.task.placeholder')} maxLength={200} />
+          <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t('form.date')} />
+          <input className="input" value={crop} onChange={(e) => setCrop(e.target.value)} placeholder={t('form.crop.optional')} maxLength={100} aria-label={t('form.crop')} />
+          <button type="submit" className="btn" style={{ marginTop: '0.5rem' }}>
+            <Plus aria-hidden="true" className="icon icon-sm" /> {t('form.add')}
+          </button>
         </form>
       </Card>
 
@@ -111,15 +135,26 @@ export function CalendarPage() {
 
       {!loading && !error ? (
         <Card>
-          <h3 className="card-title">बाक़ी कार्य · {pending.length}</h3>
-          {pending.length === 0 ? <EmptyState message="कोई बाक़ी कार्य नहीं।" /> : (
+          <h3 className="card-title">
+            <ListChecks aria-hidden="true" className="icon icon-sm" /> {t('cal.pending')} · {pending.length}
+          </h3>
+          {pending.length === 0 ? (
+            <EmptyState message={t('cal.no.pending')} />
+          ) : (
             <ul className="task-list">
-              {pending.map((t) => (
-                <li key={t.id} className="task-row">
-                  <button type="button" className="check" onClick={() => toggle(t)} aria-label="पूरा करें">☐</button>
-                  <span className="task-title">{t.title}</span>
-                  <span className="muted small">{t.due_date}{t.crop_id ? ` · ${t.crop_id}` : ''}</span>
-                  <button type="button" className="btn btn-small" onClick={() => remove(t.id)}>हटाएँ</button>
+              {pending.map((x) => (
+                <li key={x.id} className="task-row">
+                  <button type="button" className="check" onClick={() => toggle(x)} aria-label={t('cal.mark.done')}>
+                    <Circle aria-hidden="true" />
+                  </button>
+                  <span className="task-title">{x.title}</span>
+                  <span className="muted small">
+                    {x.due_date}
+                    {x.crop_id ? ` · ${x.crop_id}` : ''}
+                  </span>
+                  <button type="button" className="btn btn-small" onClick={() => remove(x.id)}>
+                    <Trash2 aria-hidden="true" className="icon icon-sm" /> {t('form.delete')}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -129,13 +164,17 @@ export function CalendarPage() {
 
       {done.length ? (
         <Card>
-          <h3 className="card-title">पूरे हुए · {done.length}</h3>
+          <h3 className="card-title">
+            <CheckCircle2 aria-hidden="true" className="icon icon-sm" /> {t('cal.done')} · {done.length}
+          </h3>
           <ul className="task-list">
-            {done.map((t) => (
-              <li key={t.id} className="task-row task-done">
-                <button type="button" className="check" onClick={() => toggle(t)} aria-label="अपूरा करें">☑</button>
-                <span className="task-title">{t.title}</span>
-                <span className="muted small">{t.due_date}</span>
+            {done.map((x) => (
+              <li key={x.id} className="task-row task-done">
+                <button type="button" className="check" onClick={() => toggle(x)} aria-label={t('cal.mark.undo')}>
+                  <CheckCircle2 aria-hidden="true" />
+                </button>
+                <span className="task-title">{x.title}</span>
+                <span className="muted small">{x.due_date}</span>
               </li>
             ))}
           </ul>

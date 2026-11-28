@@ -1,0 +1,36 @@
+# Keep the Docker build context small and free of secrets/artifacts.
+.git
+.gitignore
+.env
+.env.local
+*.env
+!.env.example
+
+# Build artifacts (the image builds its own)
+**/node_modules
+frontend/dist
+backend/target
+backend/target/
+
+# Local data & docs not needed to build (sources.json/crop/schemes JSON ship
+# inside backend/src/data and ARE needed — do not exclude them)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Docs, decision log, run scripts, scratch
+docs/
+*.md
+Choices.pdf
+LICENSE
+run.cmd
+run.ps1
+run.sh
+_*.py
+_*.ps1
+_*.sh
+_*.bat
+_*.cmd
+_*.md
+_*.txt

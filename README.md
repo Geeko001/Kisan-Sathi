@@ -2,9 +2,21 @@
 
 **Voice-first agricultural assistant · Build for Bharat · Round 2**
 
-Kisan Sathi helps Indian farmers with live weather, mandi prices, government schemes, a crop calendar, farm diary, expenses, reminders and a voice assistant. Speech is transcribed **in the browser**; only the resulting text is sent. **No audio ever leaves the device. No Docker. No fabricated data.**
+Kisan Sathi helps Indian farmers with live weather, mandi prices, government schemes, a crop calendar, farm diary, expenses, reminders and a voice assistant. Speech is transcribed **in the browser**; only the resulting text is sent. **No audio ever leaves the device. No fabricated data.**
 
-## Run it (no Docker) — one command
+## Run it — one command (Docker Compose)
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8000**. One container builds the frontend (tsc + Vite), builds the Rust backend and serves the SPA + `/api/*` from a single port. SQLite lives in the named volume `kisan-sathi_kisan-data` (survives `docker compose down`; wipe it with `-v`). The container has a healthcheck on `GET /api/health`.
+
+Optional keys: `cp .env.example .env` and fill values — Compose passes `MANDI_API_KEY`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `RUST_LOG` from `.env`. **Nothing is required to run keyless.**
+
+Stop: `docker compose down`.
+
+## Run it without Docker (local build)
 
 **Windows:**
 ```
@@ -18,7 +30,7 @@ chmod +x run.sh && ./run.sh
 
 Open **http://localhost:8000**. The script installs + builds the frontend, builds the backend, and serves everything from one process.
 
-Requirements: Rust (cargo) + Node.js. Optional `.env` (copy `.env.example`) — **nothing is required to run**.
+Requirements: Rust (cargo) + Node.js.
 
 ### What works keyless vs needs a key
 
@@ -51,7 +63,8 @@ cd frontend && npm install && npm run dev        # web on :5173, /api proxied to
 | Frontend | React 19 + TypeScript + Vite, mobile-first, Hindi-first UI |
 | Voice | Browser SpeechRecognition (hi-IN) → transcript text → backend; optional browser TTS; text fallback |
 | Backend | Rust + Axum + Tokio, JSON-only, 64 KB body limit, single binary |
-| Serving | Backend serves built SPA + `/api/*` on one port (no nginx, no Docker) |
+| Serving | Backend serves built SPA + `/api/*` on one port (no nginx) |
+| Runtime | Single Rust binary, also packaged as one container image |
 | Database | SQLite via SQLx, embedded migrations, WAL mode, local file |
 | Weather | Open-Meteo (live, no key) |
 | Mandi | data.gov.in / AGMARKNET adapter (key-gated, honest states) |
@@ -60,11 +73,11 @@ cd frontend && npm install && npm run dev        # web on :5173, /api proxied to
 
 **Design rules** (`docs/CLAUDE.md`): no fabricated data — every external value carries source + timestamp; honest `NOT_CONFIGURED` / `PROVIDER_ERROR` states; AI output validated before any use; **the backend never processes audio**; secrets server-side only.
 
-## Project status (no Docker)
+## Project status
 
 | Milestone | Status |
 |---|---|
-| P0 Foundation (scaffold, DB, health, nav, **single-binary serving**, no Docker) | ✅ verified |
+| P0 Foundation (scaffold, DB, health, nav, **single-binary serving**) | ✅ verified |
 | P1 Voice assistant (browser speech, AI, session) | ✅ built; AI needs provider key |
 | P2 Weather intelligence (Open-Meteo live) | ✅ verified live |
 | P3 Mandi + Schemes | ✅ built; mandi key-gated, schemes curated |

@@ -72,6 +72,16 @@ export interface GeocodeResponse {
   results: GeocodeResult[];
 }
 
+/** `GET /api/weather/reverse` — coordinates → real place + admin area. */
+export interface GeocodeReverse {
+  source: Source;
+  label: string | null;
+  state: string | null;
+  district: string | null;
+  city: string | null;
+  country: string | null;
+}
+
 // ---------------- Schemes ----------------
 export interface Scheme {
   id: string;
@@ -197,4 +207,12 @@ export interface AssistantStatus {
   model_set: boolean;
   base_url_set: boolean;
   note: string;
+}
+
+/** `POST /api/transcribe` - Groq Whisper transcription. */
+export interface TranscribeResponse {
+  text: string;
+  model: string;
+  provider: string;
+  source: Source;
 }

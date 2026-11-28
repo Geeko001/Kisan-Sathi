@@ -11,7 +11,7 @@ pub async fn list() -> Json<Value> {
     let sources: Vec<Value> = serde_json::from_str(SOURCES_JSON).unwrap_or_default();
     Json(serde_json::json!({
         "source": { "provider": "curated-registry", "retrieved_at": chrono::Utc::now().to_rfc3339() },
-        "rule": "Only accessible, verified sources are integrated. Inaccessible or key-gated sources are documented with official links; nothing is fabricated. No scraping against access restrictions; no Docker.",
+        "rule": "Only accessible, verified sources are integrated. Inaccessible or key-gated sources are documented with official links; nothing is fabricated. No scraping against access restrictions; no fake data.",
         "count": sources.len(),
         "sources": sources,
     }))

@@ -10,10 +10,12 @@ import type {
   DiaryEntry,
   Expense,
   GeocodeResponse,
+  GeocodeReverse,
   HealthResponse,
   MandiResponse,
   Reminder,
   SchemesResponse,
+  TranscribeResponse,
   WeatherResponse,
 } from '../types/api';
 
@@ -90,6 +92,9 @@ export const api = {
     request<WeatherResponse>(`/weather/forecast${qs({ lat, lon, days })}`),
   weatherGeocode: (q: string, language = 'hi', count = 5) =>
     request<GeocodeResponse>(`/weather/geocode${qs({ q, language, count })}`),
+  // Reverse geocoding: coordinates -> real place + admin state/district (keyless OSM)
+  geocodeReverse: (lat: number, lon: number, language = 'hi') =>
+    request<GeocodeReverse>(`/weather/reverse${qs({ lat, lon, language })}`),
 
   // Mandi (honest NOT_CONFIGURED until provider key is set server-side)
   mandi: (params: { state?: string; district?: string; commodity?: string; market?: string; limit?: number }) =>
@@ -137,8 +142,38 @@ export const api = {
     request<Reminder>(`/reminders/${id}/complete`, { method: 'PUT', body: { completed } }),
   deleteReminder: (id: number) => request<void>(`/reminders/${id}`, { method: 'DELETE' }),
 
-  // Assistant (P1; browser speech→text; only text sent; AI provider optional)
+  // Assistant (P1; text-only to provider; OpenAI-compatible provider)
   assistantStatus: () => request<AssistantStatus>('/assistant/status'),
   assistantMessage: (text: string, session_id?: string, language = 'hi-IN') =>
     request<AssistantMessageResponse>('/assistant/message', { method: 'POST', body: { text, session_id, language } }),
+
+  // Voice-to-text (Groq Whisper, server-side key; multipart audio; honest NOT_CONFIGURED/PROVIDER_ERROR)
+  transcribe: async (audio: Blob, opts?: { filename?: string; language?: string; prompt?: string }): Promise<TranscribeResponse> => {
+    const fd = new FormData();
+    fd.append('file', audio, opts?.filename ?? 'audio.webm');
+    if (opts?.language) fd.append('language', opts.language);
+    if (opts?.prompt) fd.append('prompt', opts.prompt);
+    let response: Response;
+    try {
+      // NOTE: do NOT set Content-Type; browser sets multipart boundary.
+      response = await fetch('/api/transcribe', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+    } catch {
+      throw new ApiError('NETWORK_ERROR', 'server se nahi jud paaye', 0);
+    }
+    if (!response.ok) {
+      let code = 'UNKNOWN';
+      let message = `request failed (${response.status})`;
+      try {
+        const parsed = (await response.json()) as ApiErrorBody;
+        if (parsed?.error) {
+          code = parsed.error.code;
+          message = parsed.error.message;
+        }
+      } catch {
+        /* keep defaults */
+      }
+      throw new ApiError(code, message, response.status);
+    }
+    return (await response.json()) as TranscribeResponse;
+  },
 };

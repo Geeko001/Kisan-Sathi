@@ -24,10 +24,16 @@ Reduce friction in everyday agricultural information and record-keeping by makin
 - Weather: Open-Meteo (backend integration)
 - Voice: browser speech recognition transcribes to text in the browser; only text reaches the backend; graceful fallback; browser speech synthesis optional
 - AI: configurable OpenAI-compatible provider
-- Runtime: single Rust binary (no Docker); `./run.cmd` / `./run.sh`
+- Runtime: single Rust binary (one container image via `docker compose up --build`, or `./run.cmd` / `./run.sh` locally)
 
 ## Run
-No Docker. One command:
+One command with Docker (hackathon path):
+
+```bash
+docker compose up --build     # http://localhost:8000
+```
+
+Or without Docker:
 
 ```powershell
 .\run.ps1        # Windows
@@ -45,7 +51,7 @@ This document describes the intended prototype architecture and scope. Feature s
 ## Documentation
 - `PRODUCT_SPEC.md`: product scope and interaction principles
 - `ARCHITECTURE.md`: system design
-- `API.md`: proposed HTTP contracts
+- `API.md`: implemented HTTP contract (verified against the running server)
 - `DATABASE.md`: schema
 - `INTEGRATIONS.md`: external provider research and integration rules
 - `SOURCES.md`: verified data-source findings (2026-11-27) + honest fallbacks; `GET /api/sources`

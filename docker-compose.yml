@@ -1,0 +1,41 @@
+﻿# =============================================================================
+# Kisan Sathi — one command:
+#   docker compose up --build        (app on http://localhost:8000)
+#
+# Compose reads an optional `.env` next to this file (copy .env.example ->
+# .env) for secrets; nothing is required to run keyless.
+# No secret is committed; only *.example files are tracked.
+# =============================================================================
+name: kisan-sathi
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kisan-sathi:latest
+    container_name: kisan-sathi
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      RUST_LOG: "${RUST_LOG:-info}"
+      # Persistent SQLite inside the named volume declared below.
+      DATABASE_URL: "sqlite:/data/kisan_sathi.db"
+      # --- Optional keys (empty == honest NOT_CONFIGURED, never fake data) ---
+      MANDI_API_KEY: "${MANDI_API_KEY:-}"
+      DATA_GOV_IN_API_KEY: "${DATA_GOV_IN_API_KEY:-}"
+      AI_BASE_URL: "${AI_BASE_URL:-}"
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_MODEL: "${AI_MODEL:-}"
+      # --- Groq voice-to-text (server-side secret; empty == honest NOT_CONFIGURED) ---
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_BASE_URL: "${GROQ_BASE_URL:-}"
+      GROQ_WHISPER_MODEL: "${GROQ_WHISPER_MODEL:-}"
+    volumes:
+      # Survives `docker compose down`; reset with `docker compose down -v`.
+      - kisan-data:/data
+    restart: unless-stopped
+
+volumes:
+  kisan-data:

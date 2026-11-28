@@ -14,7 +14,7 @@ Build Kisan Sathi as a modular, mobile-first, voice-driven agricultural assistan
 8. Ask for clarification when a write action is ambiguous.
 9. Treat AI output as untrusted; never execute arbitrary model-generated actions, SQL or shell commands.
 10. Keep the prototype light and straightforward; avoid unnecessary frameworks, microservices or infrastructure.
-11. Use Rust/Axum/Tokio for backend, React/TypeScript/Vite for frontend, SQLite/SQLx for persistence and a single Rust binary for runtime (no Docker).
+11. Use Rust/Axum/Tokio for backend, React/TypeScript/Vite for frontend, SQLite/SQLx for persistence and a single Rust binary for runtime; ship it as one Docker Compose service (`docker compose up --build`) while keeping the no-Docker run scripts working.
 12. Handle errors, timeouts and unsupported browser capabilities explicitly.
 13. Include source and timestamp for external data.
 14. Speech transcription happens in the browser; the backend must never receive, upload, stream, store or process raw microphone audio, and must stay free of transcription models and audio-processing dependencies.
@@ -38,4 +38,4 @@ Frontend feature modules call a typed API client. Backend routes call services; 
 - Error and empty states exist.
 - Documentation is updated.
 - No fake live data.
-- One-command no-Docker run script (`run.cmd` / `run.ps1` / `run.sh`) remains working.
+- One-command run scripts (`run.cmd` / `run.ps1` / `run.sh`) and `docker compose up --build` both verified working.
