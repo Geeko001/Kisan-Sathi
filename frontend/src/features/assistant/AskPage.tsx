@@ -247,7 +247,7 @@ export function AskPage() {
             />
             <button type="submit" className="btn" disabled={sending || !input.trim()}>
               <Send aria-hidden="true" className="icon icon-sm" />
-              {sending ? '…' : t('state.send')}
+              {sending ? t('state.sending') : t('state.send')}
             </button>
           </div>
         </form>

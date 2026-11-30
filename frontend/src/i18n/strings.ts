@@ -9,7 +9,7 @@ export const hi = {
   'app.lang': 'भाषा · Language',
   'app.backend': 'सर्वर स्थिति',
   'app.more': 'अन्य सुविधाएँ',
-  'app.ai24': 'AI सहायक · 24×7',
+  'app.ai24': 'आवाज़ से पूछें',
 
   // nav
   'nav.aria': 'मुख्य नेविगेशन',
@@ -25,7 +25,7 @@ export const hi = {
   // shared state
   'state.loading': 'लोड हो रहा है…',
   'state.retry': 'दोबारा कोशिश करें',
-  'state.error.title': 'कुछ गड़बड़ हो गई। पेज लोड नहीं हो पाया।',
+  'state.error.title': 'पेज लोड नहीं हो पाया। दोबारा कोशिश करें।',
   'state.checking': 'जाँच हो रही है…',
   'state.connected': 'जुड़ा हुआ है',
   'state.searching': 'खोजा जा रहा है…',
@@ -221,7 +221,7 @@ export const en: Record<StringKey, string> = {
   'app.lang': 'Language',
   'app.backend': 'Server status',
   'app.more': 'More',
-  'app.ai24': 'AI assistant · 24×7',
+  'app.ai24': 'Ask by voice',
 
   'nav.aria': 'Main navigation',
   'nav.home': 'Home',
@@ -235,7 +235,7 @@ export const en: Record<StringKey, string> = {
 
   'state.loading': 'Loading…',
   'state.retry': 'Retry',
-  'state.error.title': 'Something went wrong. The page could not load.',
+  'state.error.title': 'Page could not load. Retry.',
   'state.checking': 'Checking…',
   'state.connected': 'Connected',
   'state.searching': 'Searching…',

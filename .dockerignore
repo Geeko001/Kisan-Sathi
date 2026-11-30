@@ -1,6 +1,19 @@
 # Keep the Docker build context small and free of secrets/artifacts.
 .git
 .gitignore
+.agents
+.agents/skills
+skills-lock.json
+.unslop-anything
+.unslopovich
+.claude
+.claude-code
+.cursor
+.cursorrules
+.aider*
+.continue
+.opencode
+.openmausbot
 .env
 .env.local
 *.env

@@ -71,7 +71,7 @@ cd frontend && npm install && npm run dev        # web on :5173, /api proxied to
 | Schemes | Curated official catalogue |
 | AI | Optional OpenAI-compatible provider, server-side key only |
 
-**Design rules** (`docs/CLAUDE.md`): no fabricated data — every external value carries source + timestamp; honest `NOT_CONFIGURED` / `PROVIDER_ERROR` states; AI output validated before any use; **the backend never processes audio**; secrets server-side only.
+**Design rules** (`DESIGN.md`): no fabricated data — every external value carries source + timestamp; honest `NOT_CONFIGURED` / `PROVIDER_ERROR` states; AI output validated before any use; **the backend never processes audio**; secrets server-side only.
 
 ## Project status
 

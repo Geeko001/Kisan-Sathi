@@ -56,7 +56,6 @@ This document describes the intended prototype architecture and scope. Feature s
 - `INTEGRATIONS.md`: external provider research and integration rules
 - `SOURCES.md`: verified data-source findings (2026-11-27) + honest fallbacks; `GET /api/sources`
 - `TASKS.md`: implementation roadmap and acceptance criteria
-- `CLAUDE.md`: coding-agent instructions
 - `DEMO.md`: demo script
 
 ## Data and safety principles

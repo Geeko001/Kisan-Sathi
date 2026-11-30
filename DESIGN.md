@@ -37,7 +37,7 @@ Semantic tokens (`--primary`, `--surface`, `--text`, `--border`, `--success`, `-
 
 ## 4. Component Stylings
 
-- **Buttons:** 48px min-height, 14px radius, 600, `--primary`/`#fff`, `--shadow-sm`→`--shadow-md` hover, `:active scale(0.97)`, `:disabled` reduced + no action, `:focus-visible` ring, `cursor:pointer`, `touch-action: manipulation`, explicit labels, `aria-pressed` where toggle, retry includes `RotateCcw`. `.btn-small` 40px ghost. `.btn-recording` danger + restrained pulse.
+- **Buttons:** 48px min-height, 14px radius, 600, `--primary`/`#fff`, `--shadow-sm`→`--shadow-md` hover, `:active scale(0.97)`, `:disabled` reduced + no action, `:focus-visible` ring, `cursor:pointer`, `touch-action: manipulation`, explicit labels, `aria-pressed` where toggle, retry includes `RotateCcw`. `.btn-small` 44px ghost. `.btn-recording` danger + pressed/text state; no decorative pulse.
 - **Cards/Containers:** `--surface`, 1px `--border`, **20px radius**, 20–24px padding, `--shadow-sm` whisper-soft, `--shadow-lg` hero; no random radii, no shadow-on-shadow. `.card-title` 17px/700.
 - **Inputs/Forms:** 48px, `--surface`, 1px `--border`, 14px radius, `16px` (no iOS zoom), visible `<label>`, `autocomplete`, correct `type`/`inputmode`, `name`, no paste-blocking, `spellCheck=false` on codes, `enterkeyhint`, `:focus` `--primary-soft` ring + border, error inline + `aria`, empty handled. `select` explicit bg/color.
 - **Hero:** `.voice-hero` 28px radius, central 92px mic, restrained rings + reduced-motion, badge, title, hint, chips, honest copy. 

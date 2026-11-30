@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p>
               कुछ गड़बड़ हो गई। पेज लोड नहीं हो पाया।
               <br />
-              Something went wrong loading this view.
+              This view could not load. Retry to render it again; reload the page if it keeps failing.
             </p>
             <button type="button" className="btn btn-small" onClick={this.reset}>
               <RotateCcw className="icon icon-sm" aria-hidden="true" />
