@@ -16,14 +16,14 @@
     "id": "agmarknet",
     "name": "AGMARKNET",
     "category": "mandi",
-    "status": "integrated-key-gated",
+    "status": "integrated-key-gated+scraper",
     "keyless": false,
-    "endpoint_verified": "via data.gov.in resource; keyless test returned 'Authorization field missing'",
+    "endpoint_verified": "via data.gov.in resource; keyless test returned 'Authorization field missing'; https://agmarknet.gov.in/robots.txt Allow:/ for /home; raw /home is JS; api.agmarknet report can require TOKEN_OR_CAPTCHA_REQUIRED",
     "what": "Official mandi prices, arrivals, commodity, market.",
-    "official_url": "https://agmarknet.gov.in/",
-    "key_env": "MANDI_API_KEY (free key at data.gov.in)",
-    "fallback": "Honest NOT_CONFIGURED; never fabricated prices; PROVIDER_ERROR on upstream failure.",
-    "verified_at": "2026-11-27"
+    "official_url": "https://agmarknet.gov.in/home",
+    "key_env": "MANDI_API_KEY (free key at data.gov.in); DATA_GOV_IN_API_KEY alias; optional MANDI_API_BASE_URL",
+    "fallback": "Preferred official keyed API; keyless Rust scraper fallback for permitted rendered HTML tables; no CAPTCHA bypass; honest NOT_CONFIGURED/PROVIDER_ERROR; never fabricated prices.",
+    "verified_at": "2026-11-30"
   },
   {
     "id": "data.gov.in",

@@ -25,6 +25,8 @@ services:
       # --- Optional keys (empty == honest NOT_CONFIGURED, never fake data) ---
       MANDI_API_KEY: "${MANDI_API_KEY:-}"
       DATA_GOV_IN_API_KEY: "${DATA_GOV_IN_API_KEY:-}"
+      MANDI_API_BASE_URL: "${MANDI_API_BASE_URL:-}"
+      # Keyless scraper fallback only scrapes permitted public tables; no CAPTCHA bypass.
       AI_BASE_URL: "${AI_BASE_URL:-}"
       AI_API_KEY: "${AI_API_KEY:-}"
       AI_MODEL: "${AI_MODEL:-}"

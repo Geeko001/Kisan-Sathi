@@ -1,5 +1,6 @@
 ﻿//! Request handlers. Handlers validate input and delegate to services/repositories.
 
+pub mod agmarknet_scraper;
 pub mod assistant;
 pub mod calendar;
 pub mod farm;
